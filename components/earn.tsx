@@ -70,15 +70,8 @@ const AD_SLOTS: AdSlot[] = [
   },
 ];
 
-const PLATFORMS = [
-  "All",
-  "Instagram",
-  "YouTube",
-  "TikTok",
-  "X",
-  "Telegram",
-  "Facebook",
-] as const;
+const PLATFORMS = ["Instagram", "YouTube"] as const;
+type EngagePlatform = (typeof PLATFORMS)[number];
 
 const ENGAGE_TASKS: EngageTask[] = [
   {
@@ -100,6 +93,15 @@ const ENGAGE_TASKS: EngageTask[] = [
     estTime: "~20s",
   },
   {
+    id: "ig-comment",
+    platform: "Instagram",
+    action: "Comment",
+    title: "Comment on Instagram post",
+    description: "Leave a relevant comment on the featured Instagram post to earn credit.",
+    reward: "+$0.025",
+    estTime: "~30s",
+  },
+  {
     id: "yt-watch",
     platform: "YouTube",
     action: "Watch & Like",
@@ -118,40 +120,13 @@ const ENGAGE_TASKS: EngageTask[] = [
     estTime: "~20s",
   },
   {
-    id: "tt-engage",
-    platform: "TikTok",
-    action: "Like & Comment",
-    title: "Engage on TikTok video",
-    description: "Watch the full clip, leave a like, and post a relevant comment.",
-    reward: "+$0.020",
-    estTime: "~30s",
-  },
-  {
-    id: "x-repost",
-    platform: "X",
-    action: "Like & Repost",
-    title: "Like & Repost featured X post",
-    description: "Engage with the promoted thread on X to earn instant engagement credit.",
-    reward: "+$0.015",
-    estTime: "~20s",
-  },
-  {
-    id: "tg-join",
-    platform: "Telegram",
-    action: "Join Channel",
-    title: "Join partner Telegram channel",
-    description: "Join the community channel and remain a member to receive credit.",
-    reward: "+$0.020",
-    estTime: "~15s",
-  },
-  {
-    id: "fb-like",
-    platform: "Facebook",
-    action: "Follow Page",
-    title: "Follow Facebook creator page",
-    description: "Follow the featured Facebook page and like their pinned post.",
-    reward: "+$0.015",
-    estTime: "~25s",
+    id: "yt-comment",
+    platform: "YouTube",
+    action: "Comment",
+    title: "Comment on YouTube video",
+    description: "Watch the clip and post a genuine comment to receive engagement credit.",
+    reward: "+$0.030",
+    estTime: "~45s",
   },
 ];
 
@@ -166,13 +141,10 @@ export function Earn({
   onNavigate?: (id: string) => void;
 }) {
   const [mode, setMode] = useState<EarnMode>("ads");
-  const [selectedPlatform, setSelectedPlatform] = useState<string>("All");
+  const [selectedPlatform, setSelectedPlatform] = useState<EngagePlatform>("Instagram");
   const [notice, setNotice] = useState<string | null>(null);
 
-  const filteredTasks =
-    selectedPlatform === "All"
-      ? ENGAGE_TASKS
-      : ENGAGE_TASKS.filter((t) => t.platform === selectedPlatform);
+  const filteredTasks = ENGAGE_TASKS.filter((t) => t.platform === selectedPlatform);
 
   return (
     <div className="space-y-6">
@@ -330,7 +302,7 @@ export function Earn({
             )}
           </div>
           <p className="mt-3 text-xs leading-relaxed text-[#7FFF00]/70">
-            Earn rewards by liking, following, subscribing, watching, and commenting on content across Instagram, YouTube, TikTok, X, Telegram, and Facebook.
+            Earn rewards by liking, following, subscribing, watching, and commenting on content across Instagram and YouTube.
           </p>
         </button>
       </div>
@@ -433,22 +405,31 @@ export function Earn({
             </span>
           </div>
 
-          {/* Platform Filter Pills */}
-          <div className="mt-4 flex flex-wrap gap-2">
+          {/* Two Platform Options: Instagram or YouTube */}
+          <div className="mt-4 grid grid-cols-2 gap-3">
             {PLATFORMS.map((platform) => {
               const active = selectedPlatform === platform;
               return (
                 <button
                   key={platform}
                   type="button"
-                  onClick={() => setSelectedPlatform(platform)}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  onClick={() => {
+                    setSelectedPlatform(platform);
+                    setNotice(null);
+                  }}
+                  className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-semibold transition-all cursor-pointer ${
                     active
                       ? "border-[#7FFF00] bg-[#7FFF00]/15 text-[#7FFF00]"
                       : "border-[#7FFF00]/15 bg-black/60 text-[#7FFF00]/65 hover:border-[#7FFF00]/35 hover:text-[#7FFF00]"
                   }`}
                 >
-                  {platform}
+                  <span>{platform}</span>
+                  {active && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#7FFF00]/20 px-2 py-0.5 text-[10px] font-medium text-[#7FFF00]">
+                      <CheckCircle2 className="h-3 w-3" />
+                      Active
+                    </span>
+                  )}
                 </button>
               );
             })}

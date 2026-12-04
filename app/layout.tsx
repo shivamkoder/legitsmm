@@ -29,6 +29,12 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js" />
+        <script
+          type="text/javascript"
+          dangerouslySetInnerHTML={{
+            __html: `aclib.runAutoTag({ zoneId: 'jpilwavsma' });`,
+          }}
+        />
       </head>
       <body className={`${geistSans.className} antialiased`}>
         <ThemeProvider

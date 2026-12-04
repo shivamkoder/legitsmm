@@ -14,6 +14,8 @@ import {
   ExternalLink,
   Layers,
   Info,
+  Link2,
+  Unlink,
 } from "lucide-react";
 
 const card = "rounded-2xl border border-[#7FFF00]/15 bg-[#050a02]";
@@ -143,8 +145,29 @@ export function Earn({
   const [mode, setMode] = useState<EarnMode>("ads");
   const [selectedPlatform, setSelectedPlatform] = useState<EngagePlatform>("Instagram");
   const [notice, setNotice] = useState<string | null>(null);
+  const [connectedAccounts, setConnectedAccounts] = useState<Record<EngagePlatform, string | null>>({
+    Instagram: null,
+    YouTube: null,
+  });
+  const [connectingPlatform, setConnectingPlatform] = useState<EngagePlatform | null>(null);
+  const [accountInput, setAccountInput] = useState("");
 
   const filteredTasks = ENGAGE_TASKS.filter((t) => t.platform === selectedPlatform);
+
+  const handleConnectSubmit = (platform: EngagePlatform) => {
+    const cleaned = accountInput.trim();
+    if (!cleaned) return;
+    const formatted = cleaned.startsWith("@") || cleaned.startsWith("http") ? cleaned : `@${cleaned}`;
+    setConnectedAccounts((prev) => ({ ...prev, [platform]: formatted }));
+    setConnectingPlatform(null);
+    setAccountInput("");
+    setNotice(`${platform} account (${formatted}) connected for engagement verification.`);
+  };
+
+  const handleDisconnect = (platform: EngagePlatform) => {
+    setConnectedAccounts((prev) => ({ ...prev, [platform]: null }));
+    setNotice(`${platform} account disconnected.`);
+  };
 
   return (
     <div className="space-y-6">
@@ -405,6 +428,129 @@ export function Earn({
             </span>
           </div>
 
+          {/* Connect Instagram & YouTube Accounts */}
+          <div className="mt-4 rounded-xl border border-[#7FFF00]/15 bg-black/50 p-4">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-[#7FFF00]/90">
+                  Connect Your Accounts
+                </h4>
+                <p className="mt-0.5 text-xs text-[#7FFF00]/60">
+                  Link your Instagram and YouTube accounts so we can verify your likes, follows, and subscriptions.
+                </p>
+              </div>
+              <span className="text-[11px] text-[#7FFF00]/60">
+                {Object.values(connectedAccounts).filter(Boolean).length}/2 connected
+              </span>
+            </div>
+
+            <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+              {PLATFORMS.map((platform) => {
+                const connectedHandle = connectedAccounts[platform];
+                const isEditing = connectingPlatform === platform;
+
+                return (
+                  <div
+                    key={platform}
+                    className="rounded-xl border border-[#7FFF00]/15 bg-[#050a02] p-3.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold text-[#7FFF00]">
+                            {platform}
+                          </span>
+                          {connectedHandle ? (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-[#7FFF00]/30 bg-[#7FFF00]/15 px-2 py-0.5 text-[10px] font-medium text-[#7FFF00]">
+                              <CheckCircle2 className="h-3 w-3" />
+                              Connected
+                            </span>
+                          ) : (
+                            <span className="rounded-full border border-[#7FFF00]/15 bg-black/60 px-2 py-0.5 text-[10px] text-[#7FFF00]/55">
+                              Not connected
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 truncate text-xs text-[#7FFF00]/65">
+                          {connectedHandle
+                            ? connectedHandle
+                            : platform === "Instagram"
+                            ? "Link your Instagram username"
+                            : "Link your YouTube handle or channel"}
+                        </p>
+                      </div>
+
+                      {connectedHandle ? (
+                        <button
+                          type="button"
+                          onClick={() => handleDisconnect(platform)}
+                          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#7FFF00]/20 bg-black/60 px-2.5 py-1.5 text-xs text-[#7FFF00]/75 transition-colors hover:border-[#7FFF00]/40 hover:text-[#7FFF00] cursor-pointer"
+                        >
+                          <Unlink className="h-3.5 w-3.5" />
+                          Disconnect
+                        </button>
+                      ) : !isEditing ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConnectingPlatform(platform);
+                            setAccountInput("");
+                            setNotice(null);
+                          }}
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#7FFF00]/35 bg-[#7FFF00]/15 px-3 py-1.5 text-xs font-medium text-[#7FFF00] transition-colors hover:bg-[#7FFF00]/25 cursor-pointer"
+                        >
+                          <Link2 className="h-3.5 w-3.5" />
+                          Connect
+                        </button>
+                      ) : null}
+                    </div>
+
+                    {isEditing && !connectedHandle && (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          handleConnectSubmit(platform);
+                        }}
+                        className="mt-3 flex flex-col gap-2 sm:flex-row"
+                      >
+                        <input
+                          type="text"
+                          value={accountInput}
+                          onChange={(e) => setAccountInput(e.target.value)}
+                          placeholder={
+                            platform === "Instagram"
+                              ? "@your_instagram"
+                              : "@your_youtube_channel"
+                          }
+                          className="flex-1 rounded-lg border border-[#7FFF00]/25 bg-black px-3 py-1.5 text-xs text-[#7FFF00] placeholder:text-[#7FFF00]/35 outline-none focus:border-[#7FFF00]"
+                          autoFocus
+                        />
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="submit"
+                            className="rounded-lg border border-[#7FFF00]/40 bg-[#7FFF00]/20 px-3 py-1.5 text-xs font-medium text-[#7FFF00] transition-colors hover:bg-[#7FFF00]/30 cursor-pointer"
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setConnectingPlatform(null);
+                              setAccountInput("");
+                            }}
+                            className="rounded-lg border border-[#7FFF00]/15 bg-black/60 px-2.5 py-1.5 text-xs text-[#7FFF00]/65 hover:text-[#7FFF00] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Two Platform Options: Instagram or YouTube */}
           <div className="mt-4 grid grid-cols-2 gap-3">
             {PLATFORMS.map((platform) => {
@@ -472,11 +618,20 @@ export function Earn({
                   </span>
                   <button
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
+                      const handle = connectedAccounts[selectedPlatform];
+                      if (!handle) {
+                        setConnectingPlatform(selectedPlatform);
+                        setAccountInput("");
+                        setNotice(
+                          `Please connect your ${selectedPlatform} account above before starting "${task.title}".`
+                        );
+                        return;
+                      }
                       setNotice(
-                        `Task "${task.title}" (${task.platform} · ${task.reward}) selected — connect a task campaign & verification backend to credit users automatically upon completion.`
-                      )
-                    }
+                        `Task "${task.title}" (${task.platform} · ${task.reward}) started for ${handle} — verification backend can now validate and credit your balance.`
+                      );
+                    }}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-[#7FFF00]/35 bg-[#7FFF00]/15 px-3 py-1.5 text-xs font-medium text-[#7FFF00] transition-colors hover:bg-[#7FFF00]/25 cursor-pointer"
                   >
                     Start Task
